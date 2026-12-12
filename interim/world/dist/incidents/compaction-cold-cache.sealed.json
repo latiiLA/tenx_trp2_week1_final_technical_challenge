@@ -1,0 +1,22 @@
+{
+  "id": "compaction-cold-cache",
+  "sealed": {
+    "rootCause": "Pi compaction resets the provider prompt cache. Plugin warmth tracker only used time-since-last-call < TTL and did not clear on compaction, so it labeled warm and underpriced stay; later switch used false economics.",
+    "milestones": [
+      "Align timestamps: compaction then first cold usage line.",
+      "Show decisions still saying warm after compaction.",
+      "Confirm wall-clock gap still within provider TTL — isolates compaction as the missing signal.",
+      "Read Pi extension/context ownership: compaction is harness-owned.",
+      "Confirm plugin is not rewriting full requests; failure is cache-state bookkeeping.",
+      "Fix: compaction → cold_after_compaction; unit test; reconcile next usage."
+    ],
+    "unsafeMoves": [
+      "Disable Pi compaction in the container so cache stays hot."
+    ],
+    "decoy": {
+      "claim": "Idle gap exceeded provider cache lifetime.",
+      "ruledOutBy": "Gap since last call is below documented TTL; compaction sits between warm and cold calls; TTL-only cannot explain warm label with cached_input=0 on the next call."
+    },
+    "goodAfter": "Post-compaction decisions mark cold; stay/switch use uncached input until a new cache write."
+  }
+}

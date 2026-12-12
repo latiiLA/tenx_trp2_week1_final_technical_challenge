@@ -1,0 +1,62 @@
+# Copperline Routed Harness — machine policy (must match POLICY.md)
+version: "1.0.0-final-gemini-groq"
+
+pin_a:
+  tier: T3
+  effort: medium
+pin_b:
+  tier: T1
+  effort: low
+best_engine: rules
+
+cost_ceiling_usd: 8.00
+latency_target_ms: 12000
+
+step_up_window_turns: 6
+step_up_min_signals: 2
+step_down_success_streak: 4
+step_down_confidence_min: 0.65
+
+cache_ttl_seconds:
+  google: 300
+  gemini: 300
+  groq: 300
+  default: 300
+
+cache_read_mult: 0.05
+cache_write_mult: 1.25
+switch_payback_calls: 4
+
+path_floors:
+  - paths: ["payments/", "auth/", "billing/"]
+    min_tier: T3
+  - paths: ["infra/", "secrets/", ".github/workflows/"]
+    min_tier: T3
+
+# Two providers: Google Gemini (A/strong) + Groq free tier (B/cheap).
+# T3 published input ≫ T1 free ($0) → ≥3× satisfied.
+tiers:
+  T3:
+    role: strong
+    provider: google
+    model_id: gemini-3.8-flash
+    input_per_mtok: 0.30
+    output_per_mtok: 2.50
+    default_effort: medium
+  T2:
+    role: mid
+    provider: groq
+    model_id: openai/gpt-oss-120b
+    input_per_mtok: 0.08
+    output_per_mtok: 0.40
+    default_effort: medium
+  T1:
+    role: cheap
+    provider: groq
+    model_id: openai/gpt-oss-20b
+    input_per_mtok: 0.05
+    output_per_mtok: 0.20
+    default_effort: low
+
+effort_ladder: [low, medium, high]
+expected_output_tokens: 800

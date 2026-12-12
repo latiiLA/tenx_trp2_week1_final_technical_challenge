@@ -1,0 +1,6 @@
+{"type":"session","version":3,"id":"01a26b81-ce1a-759d-b677-f56e2492fbd2","timestamp":"2026-12-12T18:26:38.747Z","cwd":"/testbed"}
+No API key found for google.
+
+Use /login to log into a provider via OAuth or API key. See:
+  /opt/harbor-pi/lib/node_modules/@earendil-works/pi-coding-agent/docs/providers.md
+  /opt/harbor-pi/lib/node_modules/@earendil-works/pi-coding-agent/docs/models.md

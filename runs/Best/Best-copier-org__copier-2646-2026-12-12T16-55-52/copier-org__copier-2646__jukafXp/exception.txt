@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 614, in run
+    await self._prepare()
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 664, in _prepare
+    await self._setup_agent()
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 1931, in _setup_agent
+    await asyncio.wait_for(
+    ...<2 lines>...
+    )
+  File "C:\Users\lataa\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1196, in setup
+    await self.install(environment)
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\pi.py", line 273, in install
+    await self.exec_as_agent(
+    ...<8 lines>...
+    )
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\lataa\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 1): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.9.1 && pi --version
+stdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    ... [8656 chars truncated] ... :01:49  0:01:15     0 59 16631   59  9948    0     0     90      0  0:03:04  0:01:50  0:01:14     0 59 16631   59  9948    0     0     89      0  0:03:06  0:01:51  0:01:15     0 92 16631   92 15350    0     0    136      0  0:02:02  0:01:52  0:00:10  1021100 16631  100 16631    0     0    147      0  0:01:53  0:01:52  0:00:01  1496
+=> Downloading nvm from git to '/root/.nvm'
+=> Cloning into '/root/.nvm'...
+error: RPC failed; curl 56 GnuTLS recv error (-9): Error decoding the received TLS packet.
+error: 10731 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+Failed to clone nvm repo. Please report this!
+Error: NVM failed to load
+
+stderr: None

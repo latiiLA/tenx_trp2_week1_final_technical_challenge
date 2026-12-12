@@ -1,0 +1,34 @@
+{
+    "schema_version": 1,
+    "id": "d9d4f0f1-aebe-47d0-b713-98a0d3160ec0",
+    "started_at": "2026-12-12T22:42:39.505524",
+    "updated_at": "2026-12-12T22:44:07.993268",
+    "finished_at": "2026-12-12T22:44:07.993268",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__openai/gpt-oss-120b__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "RuntimeError": [
+                        "pyinfra-dev__pyinfra-1679_interf__P9cCf5v"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

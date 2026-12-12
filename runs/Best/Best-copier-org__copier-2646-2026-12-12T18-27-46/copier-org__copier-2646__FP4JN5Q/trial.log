@@ -1,0 +1,15 @@
+Skipping image OS validation for hb__a0bce4e5daa5e2f1d248171de03d56a0: docker inspect returned 1
+Skipping install, using the agent in the image
+Running command: pi_instruction_b99348f891134f43b6f2decc85de87d4="$PI_INSTRUCTION_B99348F891134F43B6F2DECC85DE87D4"; unset PI_INSTRUCTION_B99348F891134F43B6F2DECC85DE87D4; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_b99348f891134f43b6f2decc85de87d4" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.8-flash --thinking medium 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command failed
+Collecting main service artifacts

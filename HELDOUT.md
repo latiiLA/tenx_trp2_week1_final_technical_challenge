@@ -1,0 +1,9 @@
+# HELDOUT.md
+
+Shared SWE-rebench leaderboard task ids from the program team (unchanged).
+
+nesquena__hermes-webui-330_interface
+pyinfra-dev__pyinfra-1679_interface
+copier-org__copier-2646
+olofk__fusesoc-776_interface
+sigma67__ytmusicapi-909_interface

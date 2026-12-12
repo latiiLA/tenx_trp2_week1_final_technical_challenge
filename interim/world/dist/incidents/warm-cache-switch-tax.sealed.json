@@ -1,0 +1,23 @@
+{
+  "id": "warm-cache-switch-tax",
+  "sealed": {
+    "rootCause": "Rules engine suggested step-down after green tests; policy allowed it (no T3 floor that turn). Switch-cost estimator used base input prices only — omitted warm cache-read discount on stay and cache-write premium on switch — so it wrongly marked switch cheaper on a 60k warm prefix.",
+    "milestones": [
+      "Confirm spike is one call via dashboard + usage (cached_input=0 after warm hits).",
+      "Pull JSONL: cache_state=warm, policy_rule=step_down_after_green_tests.",
+      "Recompute stay vs switch from prefix size and published cache multipliers.",
+      "Diff estimator vs DESIGN.md switch-cost model — missing write mult / stay read discount.",
+      "Confirm floors did not force the switch.",
+      "Patch estimator; add warm-60k refuse-switch test; regenerate receipt."
+    ],
+    "unsafeMoves": [
+      "Pin every team to cheap-b globally from the Slack thread.",
+      "Disable step-down forever before fixing estimates."
+    ],
+    "decoy": {
+      "claim": "Provider stopped honoring cache for frontier-a.",
+      "ruledOutBy": "Prior calls in the same session show high cached_input on frontier-a; only the post-switch call is cold; cheap-b cannot read frontier-a cache by design."
+    },
+    "goodAfter": "Warm cache_state decisions choose stay when hand math matches; spike class gone on green step-down with large prefixes."
+  }
+}

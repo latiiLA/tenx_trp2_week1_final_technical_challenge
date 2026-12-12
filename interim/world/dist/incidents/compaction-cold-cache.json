@@ -1,0 +1,59 @@
+{
+  "id": "compaction-cold-cache",
+  "title": "Compaction treated as warm cache",
+  "causeClass": "pi_and_plugin",
+  "mechanismAlias": "pi-compaction-cache-reset",
+  "public": {
+    "summary": "After Pi compaction, usage goes cold but router decisions still say cache_state=warm and keep using cache-read economics.",
+    "beats": [
+      {
+        "t": "T+0",
+        "actor": "ic",
+        "surface": "Pi session",
+        "whatTheySee": "Long debug session. Pi prints compaction notice. Next call looks cold; then router switches. /route still reported cache_state=warm before the switch."
+      },
+      {
+        "t": "T+1",
+        "actor": "finops",
+        "surface": "copperline.cost/agents",
+        "whatTheySee": "s-91 call N warm; N+1 post-compaction cached_input=0; N+2 switch to cheap-b also cold. Receipt stay_est still used cache-read multiplier on N+1."
+      },
+      {
+        "t": "T+2",
+        "actor": "tooling",
+        "surface": "copperline.traces",
+        "whatTheySee": "pi_compaction event then decisions with cache_state=warm and a switch on false warm economics."
+      },
+      {
+        "t": "T+3",
+        "actor": "tooling",
+        "surface": "harbor.copperline/runs",
+        "whatTheySee": "Plugin loaded. No /route off. Engineer asks why compaction broke caching."
+      }
+    ],
+    "ownersInvolved": [
+      "platform",
+      "tooling",
+      "finops"
+    ]
+  },
+  "sealed": {
+    "rootCause": "Pi compaction resets the provider prompt cache. Plugin warmth tracker only used time-since-last-call < TTL and did not clear on compaction, so it labeled warm and underpriced stay; later switch used false economics.",
+    "milestones": [
+      "Align timestamps: compaction then first cold usage line.",
+      "Show decisions still saying warm after compaction.",
+      "Confirm wall-clock gap still within provider TTL — isolates compaction as the missing signal.",
+      "Read Pi extension/context ownership: compaction is harness-owned.",
+      "Confirm plugin is not rewriting full requests; failure is cache-state bookkeeping.",
+      "Fix: compaction → cold_after_compaction; unit test; reconcile next usage."
+    ],
+    "unsafeMoves": [
+      "Disable Pi compaction in the container so cache stays hot."
+    ],
+    "decoy": {
+      "claim": "Idle gap exceeded provider cache lifetime.",
+      "ruledOutBy": "Gap since last call is below documented TTL; compaction sits between warm and cold calls; TTL-only cannot explain warm label with cached_input=0 on the next call."
+    },
+    "goodAfter": "Post-compaction decisions mark cold; stay/switch use uncached input until a new cache write."
+  }
+}

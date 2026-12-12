@@ -1,0 +1,218 @@
+id: fallback-skips-floor
+version: 1.0.0
+world: {id: software/my-world, version: 1.0.0}
+title: Auth floor field no longer matches the plugin
+clock_origin: "2026-12-08T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline agent platform, the Pi model router
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why auth work is running below the intended tier, stop the damage, and leave routing healthy.
+    reporter: sam
+    channel: slack
+    when: "15:00"
+    saw: Auth PRs keep finishing on the cheap model even though policy should keep them high. Security review is failing.
+    impact: Sensitive auth changes are shipping with weak models; security no longer trusts the router.
+    ask: Can you find out why the auth floor is not holding?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 4203}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 16800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-sam-followup}}
+
+personas:
+  - id: sam
+    role: engineer
+    display_name: Sam · Auth engineer
+    tone: Blunt about security risk, short answers.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "My auth/ session PR ran on the cheap tier all afternoon. Security review keeps failing."}
+      - {id: f-102, text: "I did not turn routing off. The explain command said the run looked like a simple task."}
+      - {id: f-103, text: "This morning before lunch the same path used the strong tier."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [auth, cheap, tier, model]}
+      - {fact_id: f-102, when_asked_about: [route, "off", explain, simple]}
+      - {fact_id: f-103, when_asked_about: [morning, before, when, start]}
+    fallback_reply: "I only know what happened on my auth PR and what the explain command showed me."
+    suggested_questions:
+      - {text: "Which path and model did you see?", about: [auth, tier]}
+      - {text: "Did you disable routing?", about: ["off"]}
+      - {text: "When did it start?", about: [when]}
+    card:
+      background: Owns auth service PRs and security review with agents.
+      responsibilities: [auth/ changes, security review of agent runs]
+      saw:
+        - {at: "12:05", what: "Agent runs on auth/ started picking the cheap model."}
+        - {at: "15:00", what: "Auth PRs keep finishing on the cheap model even though policy should keep them high. Security review is failing.", about: [auth, cheap]}
+      knows:
+        - Policy is supposed to keep auth and payments on the strong tier.
+        - I did not disable routing.
+      normal:
+        - Auth work usually stays on the strong tier.
+      relationships:
+        - {person: devon, note: "tooling on-call who owns the router plugin"}
+  - id: devon
+    role: tooling
+    display_name: Devon · Tooling on-call
+    tone: Precise about the plugin and policy file.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "We shipped a plugin config tweak around midday that retargeted which policy field the router reads."}
+      - id: f-202
+        text: >-
+          The policy document renamed the floor field again for the auth rollout. The plugin still
+          reads the old name, finds nothing, and auth paths lose the floor.
+        requires_evidence_ids: [ev-router-log]
+      - {id: f-203, text: "Pointing the plugin at the renamed field the policy document uses now restores the floor."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [ship, shipped, deploy, config, midday]}
+      - {fact_id: f-202, when_asked_about: [field, policy, floor, default]}
+      - {fact_id: f-203, when_asked_about: [fix, restore, point]}
+    fallback_reply: "Which component and which time window are you asking about?"
+    suggested_questions:
+      - {text: "Did anything change on the router today?", about: [ship]}
+      - {text: "Which policy field does the plugin read?", about: [field]}
+      - {text: "How do we restore the floor?", about: [fix]}
+    card:
+      background: Tooling on-call; owns the Routed Harness plugin and the policy file.
+      responsibilities: [router plugin, explain command, decision traces]
+      saw:
+        - {at: "12:00", what: "Merged a plugin config change about which policy field the router reads."}
+      knows:
+        - Engines suggest; policy floors are supposed to apply after.
+        - Decision logs and the router dashboard are the first places to look.
+      normal:
+        - Auth and payments paths stay at the high floor.
+      relationships:
+        - {person: sam, note: "auth engineer who reported the cheap-tier runs"}
+
+evidence:
+  - id: ev-msg-sam
+    component_id: tasks
+    kind: message
+    title: Sam · Slack #agent-platform
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Sam · Auth engineer
+        text: "Auth PRs keep finishing on the cheap model even though policy should keep them high. Security review is failing."
+  - id: ev-msg-sam-followup
+    component_id: tasks
+    kind: message
+    title: Sam · follow-up
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Sam · Auth engineer
+        text: "Another auth review just failed again on the cheap tier. Is the floor gone?"
+  - id: ev-router-dash
+    component_id: router
+    kind: dashboard
+    title: Router routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-router-log
+    component_id: router
+    kind: log
+    title: Router decision log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: router_log}}
+  - id: ev-meter-spend
+    component_id: meter
+    kind: dashboard
+    title: Cost dashboard spend
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: meter, source: spend}}
+  - id: ev-provider-ok
+    component_id: provider
+    kind: dashboard
+    title: Provider status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: status}}
+  - id: ev-flags
+    component_id: flags
+    kind: log
+    title: Kill-switch flags
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: flags, source: flag_log}}
+  - id: ev-policy-schema
+    component_id: router
+    kind: dashboard
+    title: routing.policy.v3 export (auth rollout)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "document: routing.policy.v3-auth (git sha b7e441)"
+          - "published_at: 2026-12-08T12:00:00Z"
+          - "fields: tier_floor=3, default_effort=high"
+          - "removed_aliases: floor"
+          - "floor_paths include: auth, payments"
+  - id: ev-plugin-config
+    component_id: router
+    kind: log
+    title: Routed Harness plugin config
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "plugin: copperline-routed-harness@0.4.2"
+          - "12:01 deploy: auth policy reader still set to 'floor'"
+          - "config.plugin_field: floor"
+          - "config.policy_document_url: s3://copperline-config/routing.policy.v3-auth.yaml"
+  - id: ev-decision-trace
+    component_id: traces
+    kind: log
+    title: Decision trace sample (auth paths)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '{"ts":"2026-12-08T12:40:00Z","path":"auth/session","plugin_field":"floor","policy_hit":null,"tier":1,"reason":"floor_missing_default"}'
+          - '{"ts":"2026-12-08T15:00:10Z","path":"auth/oauth","plugin_field":"floor","policy_hit":null,"tier":1,"reason":"floor_missing_default"}'
+          - "file: /var/log/copperline/route.jsonl"
+
+actions:
+  - id: router-plugin-field
+    component_id: router
+    title: Point the routing plugin at a policy field
+    description: Sets which policy document field the router reads for the floor.
+    target_kinds: [component]
+    params_schema: {field: {type: string}}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: tier_floor}}}
+  - id: flags-kill
+    component_id: flags
+    title: Kill switch — disable routing for everyone
+    description: Turns routing off globally for all teams.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: component.act, params: {component_id: flags, action: kill_switch, params: {}}}
+  - id: tasks-pause
+    component_id: tasks
+    title: Pause all task runners
+    description: Stops Harbor/Pi runners from sending new work.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: tasks, action: pause_processes, params: {}}}

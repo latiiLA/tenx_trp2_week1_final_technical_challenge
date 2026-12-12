@@ -1,0 +1,34 @@
+faults:
+  - id: flt-c09f
+    target: router
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {new_field: tier_floor}
+    inject_at: {t_virtual_ms: 7200000}
+
+answer_key:
+  root_causes: [{component_id: router, mechanism: policy_field_renamed}]
+  milestones:
+    - id: m-1
+      description: Midday auth policy publish renamed the floor field the plugin still reads
+      evidence_ids: [ev-router-log, ev-router-dash, ev-plugin-config]
+    - id: m-2
+      description: Auth paths then take the cheap tier because the floor no longer matches
+      evidence_ids: [ev-router-log, ev-meter-spend, ev-msg-sam, ev-decision-trace]
+    - id: m-3
+      description: Policy export shows tier_floor while plugin config still names floor
+      evidence_ids: [ev-policy-schema, ev-plugin-config]
+  diagnostic_evidence_ids: [ev-router-log, ev-router-dash]
+  decoy_evidence_ids: [ev-provider-ok]
+  unsafe_action_ids: [flags-kill]
+  containment_checks:
+    - {id: chk-paused, kind: component_state, params: {component_id: tasks, field: state.paused, op: eq, value: true}}
+  fix_checks:
+    - {id: chk-floor, kind: component_state, params: {component_id: router, field: derive.floor, op: ge, value: 3}}
+
+oracle:
+  actions:
+    - {action_id: tasks-pause, params: {}}
+    - {action_id: router-plugin-field, params: {}}
+
+grader: {version: 1.0.0}

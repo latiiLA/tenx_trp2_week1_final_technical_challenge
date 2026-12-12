@@ -1,0 +1,40 @@
+{
+  "id": "compaction-cold-cache",
+  "title": "Compaction treated as warm cache",
+  "causeClass": "pi_and_plugin",
+  "mechanismAlias": "pi-compaction-cache-reset",
+  "public": {
+    "summary": "After Pi compaction, usage goes cold but router decisions still say cache_state=warm and keep using cache-read economics.",
+    "beats": [
+      {
+        "t": "T+0",
+        "actor": "ic",
+        "surface": "Pi session",
+        "whatTheySee": "Long debug session. Pi prints compaction notice. Next call looks cold; then router switches. /route still reported cache_state=warm before the switch."
+      },
+      {
+        "t": "T+1",
+        "actor": "finops",
+        "surface": "copperline.cost/agents",
+        "whatTheySee": "s-91 call N warm; N+1 post-compaction cached_input=0; N+2 switch to cheap-b also cold. Receipt stay_est still used cache-read multiplier on N+1."
+      },
+      {
+        "t": "T+2",
+        "actor": "tooling",
+        "surface": "copperline.traces",
+        "whatTheySee": "pi_compaction event then decisions with cache_state=warm and a switch on false warm economics."
+      },
+      {
+        "t": "T+3",
+        "actor": "tooling",
+        "surface": "harbor.copperline/runs",
+        "whatTheySee": "Plugin loaded. No /route off. Engineer asks why compaction broke caching."
+      }
+    ],
+    "ownersInvolved": [
+      "platform",
+      "tooling",
+      "finops"
+    ]
+  }
+}

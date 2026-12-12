@@ -1,0 +1,31 @@
+.pi-agent-harbor/
+runs/_jobs/
+runs/_smoke*/
+runs/_docker*
+runs/_pull*
+runs/_harbor*
+runs/_base_images.txt
+runs/_mounts.json
+runs/_smoke*.txt
+runs/_plugin_loaded.json
+runs/_hub_cache/
+runs/_*.log
+runs/Best/_log*
+runs/A/_log*
+runs/B/_log*
+# Prebuilt Node/Pi binary tree (rebuild locally)
+tools/pi-linux-bundle/
+**/.env
+**/.env.*
+**/auth.json
+node_modules/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.pem
+*.key
+
+# Harbor run noise / Windows MAX_PATH
+runs/**/agent/pi/sessions/
+runs/**/agent/trajectory.json
+runs/smoke-offline/

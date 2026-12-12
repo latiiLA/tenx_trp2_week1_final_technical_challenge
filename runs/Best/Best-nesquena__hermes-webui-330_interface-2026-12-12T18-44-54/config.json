@@ -1,0 +1,160 @@
+{
+    "schema_version": 2,
+    "job_name": "Best-nesquena__hermes-webui-330_interface-2026-12-12T18-44-54",
+    "jobs_dir": "C:\\Users\\lataa\\Documents\\Projects\\trp2\\week1\\technical challenge\\runs\\Best",
+    "n_samples": 1,
+    "install_only": false,
+    "skip_credential_checks": false,
+    "timeout_multiplier": 2.0,
+    "agent_timeout_multiplier": null,
+    "verifier_timeout_multiplier": null,
+    "agent_setup_timeout_multiplier": 12.0,
+    "environment_build_timeout_multiplier": 6.0,
+    "debug": false,
+    "n_concurrent_trials": 1,
+    "quiet": true,
+    "retry": {
+        "max_retries": 0,
+        "include_exceptions": null,
+        "exclude_exceptions": [
+            "APIResponseValidationError",
+            "AgentAuthenticationError",
+            "AgentSafetyRefusalError",
+            "AgentTimeoutError",
+            "AgentVersionTooOldError",
+            "ApiProviderResourceNotFoundError",
+            "AuthenticationError",
+            "BadRequestError",
+            "BudgetExceededError",
+            "CancelledError",
+            "ContentPolicyViolationError",
+            "ContextLengthExceededError",
+            "ContextWindowExceededError",
+            "DspyImportError",
+            "MissingExtraError",
+            "ModelNotFoundError",
+            "NonZeroAgentExitCodeError",
+            "NotFoundError",
+            "OutputLengthExceededError",
+            "OutputTokenExceededError",
+            "PermissionDeniedError",
+            "RegradeError",
+            "RewardFileEmptyError",
+            "RewardFileNotFoundError",
+            "ServiceOperationsUnsupportedError",
+            "UnprocessableEntityError",
+            "UnsupportedModelParametersError",
+            "UnsupportedParamsError",
+            "VercelScopeError",
+            "VerifierOutputParseError",
+            "VerifierTimeoutError"
+        ],
+        "wait_multiplier": 1.0,
+        "min_wait_sec": 1.0,
+        "max_wait_sec": 60.0
+    },
+    "override_error_policy": {},
+    "environment": {
+        "type": "docker",
+        "import_path": null,
+        "force_build": false,
+        "delete": true,
+        "stream": false,
+        "record": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "override_cpus": null,
+        "override_memory_mb": 5500,
+        "override_storage_mb": null,
+        "override_gpus": null,
+        "override_tpu": null,
+        "mounts": [
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/tools/pi-linux-bundle",
+                "target": "/opt/harbor-pi",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/tools/fake-nvm",
+                "target": "/root/.nvm",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/plugin",
+                "target": "/root/.pi/agent/extensions/routed-harness",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/.pi-agent-harbor/settings.json",
+                "target": "/root/.pi/agent/settings.json",
+                "read_only": true
+            }
+        ],
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "override_timeout_sec": null,
+        "max_timeout_sec": null,
+        "disable": false
+    },
+    "metrics": [],
+    "agents": [
+        {
+            "name": "pi",
+            "import_path": null,
+            "model_name": "groq/openai/gpt-oss-120b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "reasoning_effort": "medium",
+                "version": "1.9.1",
+                "skip_install": true
+            },
+            "env": {
+                "PI_CODING_AGENT_DIR": "/root/.pi/agent",
+                "ROUTE_TASK_ID": "nesquena__hermes-webui-330_interface",
+                "PATH": "/opt/harbor-pi/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "ROUTE_ENGINE": "rules",
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "GOOGLE_API_KEY": "${GOOGLE_API_KEY}",
+                "GROQ_API_KEY": "${GROQ_API_KEY}"
+            },
+            "mcp_servers": []
+        }
+    ],
+    "user_agent": null,
+    "datasets": [],
+    "tasks": [
+        {
+            "path": "C:\\Users\\lataa\\Documents\\Projects\\trp2\\week1\\technical challenge\\runs\\_hub_cache\\nesquena__hermes-webui-330_interface",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        }
+    ],
+    "artifacts": [],
+    "extra_instruction_paths": [],
+    "extra_instructions": [],
+    "source_jobs": []
+}

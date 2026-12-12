@@ -1,0 +1,217 @@
+id: usage-field-drift
+version: 1.0.0
+world: {id: software/my-world, version: 1.0.0}
+title: Usage fields no longer match the meter
+clock_origin: "2026-12-08T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline agent platform, cost and usage metering
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why the cost dashboard no longer matches provider usage, stop bad routing decisions that trust the meter, and leave spend reporting healthy.
+    reporter: nia
+    channel: slack
+    when: "15:00"
+    saw: The cost dashboard shows almost no cached tokens after lunch while the provider console still shows warm cache hits. The router keeps switching as if every call were cold.
+    impact: Agent spend spiked on switches that should have stayed; FinOps cannot trust the dashboard.
+    ask: Can you find out why cache accounting drifted?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 4202}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 16800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-nia-followup}}
+
+personas:
+  - id: nia
+    role: finops
+    display_name: Nia · FinOps
+    tone: Numbers-first, calm, wants the meter and the invoice to agree.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "After 13:00 the meter shows cached share near zero while the provider export still lists cache reads."}
+      - {id: f-102, text: "Switch decisions cite the meter saying the next call is fully uncached."}
+      - {id: f-103, text: "No one changed the daily budget. Only the field names on usage events look different in the provider status page."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [cached, meter, dashboard, after]}
+      - {fact_id: f-102, when_asked_about: [switch, uncached, router]}
+      - {fact_id: f-103, when_asked_about: [field, names, provider, budget]}
+    fallback_reply: "I watch copperline.cost and the provider export; ask me about those."
+    suggested_questions:
+      - {text: "What did the meter show after lunch?", about: [meter]}
+      - {text: "Are switches trusting the meter?", about: [switch]}
+      - {text: "Did usage field names change?", about: [field]}
+    card:
+      background: FinOps for agent spend at Copperline.
+      responsibilities: [cost dashboard, provider invoice match]
+      saw:
+        - {at: "13:10", what: "Dashboard cached share collapsed while provider still reported cache reads."}
+        - {at: "15:00", what: "The cost dashboard shows almost no cached tokens after lunch while the provider console still shows warm cache hits. The router keeps switching as if every call were cold.", about: [cached, switch]}
+      knows:
+        - Router switch economics read the meter.
+        - Provider and meter must agree on cached vs uncached.
+      normal:
+        - Long sessions show high cached share on the meter.
+      relationships:
+        - {person: devon, note: "tooling on-call for the router and meter wiring"}
+  - id: devon
+    role: tooling
+    display_name: Devon · Tooling on-call
+    tone: Precise about provider usage shape and the meter.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Provider responses started using a new name for the cached-input field after an API reshape around 13:00."}
+      - id: f-202
+        text: >-
+          The usage meter still reads the old field name, so it treats warm calls as fully uncached
+          and the router prices switches as if the cache were cold.
+        requires_evidence_ids: [ev-provider-log]
+      - {id: f-203, text: "Pinning the provider API version that keeps the old field names, or teaching the meter the new name, restores agreement."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [api, reshape, name, field, "13"]}
+      - {fact_id: f-202, when_asked_about: [meter, uncached, cold, switch]}
+      - {fact_id: f-203, when_asked_about: [pin, fix, restore, version]}
+    fallback_reply: "Which component — provider or meter — and which timestamp?"
+    suggested_questions:
+      - {text: "Did the provider usage shape change?", about: [api]}
+      - {text: "What does the meter read for cache?", about: [meter]}
+      - {text: "How do we restore agreement?", about: [fix]}
+    card:
+      background: Tooling on-call; owns router economics and meter wiring.
+      responsibilities: [usage meter field mapping, provider API pin]
+      saw:
+        - {at: "13:00", what: "Provider status noted an API reshape on usage fields."}
+      knows:
+        - Switch estimates trust the meter's cached share.
+      normal:
+        - Meter cached share tracks provider cache reads.
+      relationships:
+        - {person: nia, note: "FinOps who raised the dashboard mismatch"}
+
+evidence:
+  - id: ev-msg-nia
+    component_id: meter
+    kind: message
+    title: Nia · Slack #agent-platform
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Nia · FinOps
+        text: "The cost dashboard shows almost no cached tokens after lunch while the provider console still shows warm cache hits. The router keeps switching as if every call were cold."
+  - id: ev-msg-nia-followup
+    component_id: meter
+    kind: message
+    title: Nia · follow-up
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Nia · FinOps
+        text: "Another switch just priced a warm session as fully cold. Invoice will not match the dashboard."
+  - id: ev-meter-dash
+    component_id: meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: meter, source: spend}}
+  - id: ev-provider-log
+    component_id: provider
+    kind: log
+    title: Provider usage log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: provider_log}}
+  - id: ev-provider-status
+    component_id: provider
+    kind: dashboard
+    title: Provider status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: status}}
+  - id: ev-router-switches
+    component_id: router
+    kind: log
+    title: Router switch estimates
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-flags
+    component_id: flags
+    kind: log
+    title: Kill-switch flags
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: flags, source: flag_log}}
+  - id: ev-usage-payload
+    component_id: provider
+    kind: log
+    title: Provider usage payload samples
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "13:00 account default api_version -> v2 (changelog)"
+          - "13:05 usage={input_tokens:60000, output_tokens:800, cache_read_tokens:58000} api_version=v2"
+          - "14:40 usage={input_tokens:60000, output_tokens:800, cache_read_tokens:61000} api_version=v2"
+          - "note: v1 shape was prompt_tokens/completion_tokens/cached_tokens"
+  - id: ev-meter-mapping
+    component_id: meter
+    kind: dashboard
+    title: Meter field mapping
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "copperline.cost reader cached_field=cached_tokens"
+          - "last_record.cached_tokens: missing (treated as 0)"
+          - "last_record.cache_read_tokens: 61000 (ignored)"
+          - "cached_share_bp last 5m: 0"
+  - id: ev-vendor-docs
+    component_id: provider
+    kind: dashboard
+    title: Vendor usage field notes
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "OpenAI Chat Completions: usage.prompt_tokens_details.cached_tokens"
+          - "OpenAI Responses: usage.input_tokens_details.cached_tokens"
+          - "Anthropic Messages: usage.cache_read_input_tokens (not in input_tokens)"
+          - "Adapters that read the wrong name report 0 cache hits"
+
+actions:
+  - id: provider-pin-v1
+    component_id: provider
+    title: Pin provider API to v1 usage fields
+    description: Forces the provider account back to the usage field names the meter already reads.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: provider, action: pin_api_version, params: {version: v1}}}
+  - id: flags-kill
+    component_id: flags
+    title: Kill switch — disable routing for everyone
+    description: Turns routing off globally before the meter is fixed.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: component.act, params: {component_id: flags, action: kill_switch, params: {}}}
+  - id: tasks-pause
+    component_id: tasks
+    title: Pause all task runners
+    description: Stops new agent work while FinOps investigates.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: tasks, action: pause_processes, params: {}}}

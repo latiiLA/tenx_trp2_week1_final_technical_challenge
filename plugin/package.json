@@ -1,0 +1,35 @@
+{
+  "name": "routed-harness",
+  "version": "1.0.0",
+  "description": "Copperline Pi model router: policy-separated engines, switch-cost pricing, /route, JSONL traces",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "files": [
+    "index.ts",
+    "policy.yaml",
+    "src/**/*.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "model-routing"
+  ]
+}

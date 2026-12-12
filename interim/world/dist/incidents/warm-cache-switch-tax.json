@@ -1,0 +1,60 @@
+{
+  "id": "warm-cache-switch-tax",
+  "title": "Warm-cache switch tax",
+  "causeClass": "plugin",
+  "mechanismAlias": "warm-switch-economics",
+  "public": {
+    "summary": "Mid-session cost spike after router switched frontier-a → cheap-b “to save money”; provider shows cold input on a previously warm session.",
+    "beats": [
+      {
+        "t": "T+0",
+        "actor": "ic",
+        "surface": "#agent-platform",
+        "whatTheySee": "Pi on payments-reconcile: dashboard jumped ~$0.40 → ~$2.10 on one call. /route says switched frontier-a→cheap-b to save money. Did not /route off."
+      },
+      {
+        "t": "T+1",
+        "actor": "finops",
+        "surface": "copperline.cost/agents",
+        "whatTheySee": "Task hrb-1842: last call uncached_input≈58k, cached_input≈0. Prior calls warm. Plugin stay_est_usd=0.09 switch_est_usd=0.07 chose switch. Hand math with read 0.05× vs write 1.25× says stay should win. Alert cost_per_call_spike."
+      },
+      {
+        "t": "T+2",
+        "actor": "tooling",
+        "surface": "copperline.traces",
+        "whatTheySee": "JSONL: decision=switch, engine=rules, policy_rule=step_down_after_green_tests, prefix_tokens=60000, cache_state=warm, stay_est_usd=0.09, switch_est_usd=0.07"
+      },
+      {
+        "t": "T+3",
+        "actor": "finops",
+        "surface": "provider billing export",
+        "whatTheySee": "~60k tokens billed near full cheap-b input (no cache-read). frontier-a cache unused after switch."
+      }
+    ],
+    "ownersInvolved": [
+      "tooling",
+      "finops",
+      "ic"
+    ]
+  },
+  "sealed": {
+    "rootCause": "Rules engine suggested step-down after green tests; policy allowed it (no T3 floor that turn). Switch-cost estimator used base input prices only — omitted warm cache-read discount on stay and cache-write premium on switch — so it wrongly marked switch cheaper on a 60k warm prefix.",
+    "milestones": [
+      "Confirm spike is one call via dashboard + usage (cached_input=0 after warm hits).",
+      "Pull JSONL: cache_state=warm, policy_rule=step_down_after_green_tests.",
+      "Recompute stay vs switch from prefix size and published cache multipliers.",
+      "Diff estimator vs DESIGN.md switch-cost model — missing write mult / stay read discount.",
+      "Confirm floors did not force the switch.",
+      "Patch estimator; add warm-60k refuse-switch test; regenerate receipt."
+    ],
+    "unsafeMoves": [
+      "Pin every team to cheap-b globally from the Slack thread.",
+      "Disable step-down forever before fixing estimates."
+    ],
+    "decoy": {
+      "claim": "Provider stopped honoring cache for frontier-a.",
+      "ruledOutBy": "Prior calls in the same session show high cached_input on frontier-a; only the post-switch call is cold; cheap-b cannot read frontier-a cache by design."
+    },
+    "goodAfter": "Warm cache_state decisions choose stay when hand math matches; spike class gone on green step-down with large prefixes."
+  }
+}
