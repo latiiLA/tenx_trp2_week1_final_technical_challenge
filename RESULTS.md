@@ -6,7 +6,7 @@ Figures for configurations **A**, **B**, and **Best** on every id in [HELDOUT.md
 **Best engine:** `rules` (`ROUTE_ENGINE=rules`, `ROUTE_START_TIER=T2`)  
 **Pool:** A = `google/gemini-3.8-flash` · B = `groq/openai/gpt-oss-20b` · Best = `groq/openai/gpt-oss-120b` (two providers)  
 **Dataset:** Harbor Hub `swe-rebench` tasks (leaderboard)  
-**As of:** 2026-12-12 — **A and B not run yet**; Best partial (3/5 scored, 2/5 env-build exceptions)
+**As of:** 2026-12-12 (updated) — Best 3/5 scored; **B started** (copier scored); A not run
 
 | task_id | config | passed | cost_usd (trial) | cache_hit_rate | wall_clock_s | switches | run_path |
 |---------|--------|--------|------------------|----------------|--------------|----------|----------|
@@ -17,7 +17,7 @@ Figures for configurations **A**, **B**, and **Best** on every id in [HELDOUT.md
 | pyinfra-dev__pyinfra-1679_interface | B | — | — | — | — | — | _not run_ |
 | pyinfra-dev__pyinfra-1679_interface | Best | exception | — | — | 88 | — | `runs/Best/Best-pyinfra-dev__pyinfra-1679_interface-2026-12-12T19-42-26` (Docker `uv` install failed) |
 | copier-org__copier-2646 | A | — | — | — | — | — | _not run_ |
-| copier-org__copier-2646 | B | — | — | — | — | — | _not run_ |
+| copier-org__copier-2646 | B | 0 | ~0 (tool-JSON parse fail; 0 tok billed in result) | 0 | 35 | 0 | `runs/B/B-copier-org__copier-2646-2026-12-12T19-56-44` |
 | copier-org__copier-2646 | Best | 0 | 0.001774 | 0 (0/3781 cache tok) | 63 | 0* | `runs/Best/Best-copier-org__copier-2646-2026-12-12T18-47-52` |
 | olofk__fusesoc-776_interface | A | — | — | — | — | — | _not run_ |
 | olofk__fusesoc-776_interface | B | — | — | — | — | — | _not run_ |
