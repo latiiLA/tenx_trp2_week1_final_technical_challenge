@@ -1,0 +1,84 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "nesquena__hermes-webui-330_interface",
+        "type": "local",
+        "digest": "sha256:32fa6f55229e4a29a0ce24d823a9f7b21340d731031334428d730be44b668444",
+        "path": "C:\\Users\\lataa\\Documents\\Projects\\trp2\\week1\\technical challenge\\runs\\_hub_cache\\nesquena__hermes-webui-330_interface"
+    },
+    "install_only": false,
+    "timeout_multiplier": 2.0,
+    "agent_setup_timeout_multiplier": 12.0,
+    "environment_build_timeout_multiplier": 6.0,
+    "agent": {
+        "name": "pi",
+        "model_name": "groq/openai/gpt-oss-20b",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "reasoning_effort": "low",
+            "version": "1.9.1",
+            "skip_install": true
+        },
+        "env": {
+            "PI_CODING_AGENT_DIR": "/root/.pi/agent",
+            "ROUTE_TASK_ID": "nesquena__hermes-webui-330_interface",
+            "PATH": "/opt/harbor-pi/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "ROUTING_FORCE_OFF": "1",
+            "ROUTE_PIN": "B",
+            "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+            "GOOGLE_API_KEY": "${GOOGLE_API_KEY}",
+            "GROQ_API_KEY": "${GROQ_API_KEY}"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": false,
+        "stream": false,
+        "record": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "override_memory_mb": 5500,
+        "mounts": [
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/tools/pi-linux-bundle",
+                "target": "/opt/harbor-pi",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/tools/fake-nvm",
+                "target": "/root/.nvm",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/plugin",
+                "target": "/root/.pi/agent/extensions/routed-harness",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "C:/Users/lataa/Documents/Projects/trp2/week1/technical challenge/.pi-agent-harbor/settings.json",
+                "target": "/root/.pi/agent/settings.json",
+                "read_only": true
+            }
+        ],
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "shared"
+    },
+    "artifacts": [],
+    "override_error_policy": {}
+}

@@ -11,7 +11,7 @@ Figures for configurations **A**, **B**, and **Best** on every id in [HELDOUT.md
 | task_id | config | passed | cost_usd (trial) | cache_hit_rate | wall_clock_s | switches | run_path |
 |---------|--------|--------|------------------|----------------|--------------|----------|----------|
 | nesquena__hermes-webui-330_interface | A | — | — | — | — | — | _not run_ |
-| nesquena__hermes-webui-330_interface | B | — | — | — | — | — | _not run_ |
+| nesquena__hermes-webui-330_interface | B | hung | — | — | ~2700+ (killed) | — | `runs/B/B-nesquena__hermes-webui-330_interface-2026-12-12T19-57-36` (agent stuck on `grep -R`; killed) |
 | nesquena__hermes-webui-330_interface | Best | 0 | 0.000599 | 0 (0/1725 cache tok) | 69 | 0* | `runs/Best/Best-nesquena__hermes-webui-330_interface-2026-12-12T18-49-05` |
 | pyinfra-dev__pyinfra-1679_interface | A | — | — | — | — | — | _not run_ |
 | pyinfra-dev__pyinfra-1679_interface | B | — | — | — | — | — | _not run_ |
