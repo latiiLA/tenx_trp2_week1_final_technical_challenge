@@ -1,9 +1,0 @@
-{
-  "name": "copperline-simhours-world",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "npx --yes tsx emit.ts",
-    "emit": "npx --yes tsx emit.ts"
-  }
-}
