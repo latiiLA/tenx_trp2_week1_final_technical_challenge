@@ -1,3 +1,5 @@
+# Interim lives elsewhere; this remote is Final-only
+interim/
 .pi-agent-harbor/
 runs/_jobs/
 runs/_smoke*/
