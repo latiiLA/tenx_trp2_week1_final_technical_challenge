@@ -1,27 +1,33 @@
 # MEMO — to Copperline VP of Engineering
 
-**Recommendation:** _Pending held-out RESULTS — do not ship a “routing pays” claim until A/B/Best numbers exist. Default stance: keep the router behind a kill switch and treat savings as unproven._
+**Recommendation:** Keep the router behind `/route off` (kill switch). On this HELDOUT slice, **Best has not demonstrated savings or pass-rate wins vs a strong pin** — A/B were not completed, and scored Best trials are **0/3 pass**. Do not ship a “routing pays” claim from these numbers.
 
 ## What we built
 
-A Pi plugin (`routed-harness`) that separates a readable policy (`POLICY.md` / `plugin/policy.yaml`) from swappable decision engines. Every switch is priced against the warm cache before it happens. Engineers get `/route` explanations, end-of-task receipts, and `/route off` to pin configuration A.
+A Pi plugin (`routed-harness`) that separates readable policy (`POLICY.md` / `plugin/policy.yaml`) from swappable engines. Switch-cost is estimated before model changes; `/route` explains decisions; JSONL traces + receipts support audit. Pool uses **Google Gemini (A/T3)** and **Groq (B/T1 + Best/T2)** for ≥2 providers and ≥3× published input price.
 
 ## What routing saved and cost (held-out)
 
-| | Pass rate | Cost / pass | Switches |
-|--|-----------|-------------|----------|
-| A (strong pin) | _TBD_ | _TBD_ | 0 |
-| B (cheap pin) | _TBD_ | _TBD_ | 0 |
-| Best (plugin) | _TBD_ | _TBD_ | _TBD_ |
+| | Pass rate | Cost / scored trial (usd) | Switches |
+|--|-----------|---------------------------|----------|
+| A (strong pin) | _not run_ | _not run_ | — |
+| B (cheap pin) | _not run_ | _not run_ | — |
+| Best (plugin) | **0 / 3** scored (2 env exceptions) | ~0.0006–0.0018 | 0 observed |
 
-Fill only from `RESULTS.md` after Saturday runs. If Best does not beat A on cost at acceptable quality, the honest answer is that routing does not pay on this slice — say that.
+Source: [RESULTS.md](RESULTS.md). Cost-per-pass is undefined at 0 passes. Honest reading: **routing did not pay on this incomplete slice**.
+
+## What broke outside the model
+
+- Gemini free-tier RPM killed long agent loops.
+- Our `_routed_harness` debug field broke Groq (fixed).
+- Harbor agent image builds flaked on `uv` download for 2/5 tasks.
 
 ## What an engineer will see
 
-- `/route` — latest decisions in plain words (engine advice, policy rule, stay vs switch $)
+- `/route` — latest decisions (engine advice, policy rule, stay vs switch $)
 - Receipt — model mix, cost, cache hit rate, estimated cost if pinned to A (**estimate**)
-- JSONL under `traces/` for audit
+- JSONL under `traces/` when Best produces them
 
 ## How to turn it off
 
-`/route off` — returns Pi to configuration A (strongest pool model, default effort). Remains off until `/route on`.
+`/route off` — pins configuration A until `/route on`.

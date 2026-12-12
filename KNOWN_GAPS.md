@@ -16,3 +16,7 @@ Gaps we know about. Undisclosed gaps found in grading cap rows at 3.
 | Receipt “pinned A” cost is an estimate from decision economics, not a parallel A replay of the same tokens | Memo/receipt must label estimate | Already labelled `estimate` in receipt schema |
 | Cross-provider `before_provider_request` model rewrite cannot rebind HTTP client; relies on `setModel` | Same-run cross-provider step may lag one call | Prefer effort/same-provider steps; cold moments for provider changes |
 | Unit tests import `.ts` via Node strip-types; need Node ≥22.19 | CI must match Pi engine | Documented in README |
+| A and B HELDOUT configs not run | Cannot compare Best vs pins in RESULTS | Run `gen-job.mjs` A/B after env builds stable |
+| Harbor agent Dockerfile `uv` curl fails (HTTP/2) on fusesoc/pyinfra rebuilds | 2/5 Best tasks exception, no reward | Retry build / cache successful `__env-main` images; network-dependent |
+| Best scored pass rate 0/3 on HELDOUT | No quality win to claim | Honest MEMO; optional longer retries — do not invent passes |
+| Deadline Sat 20:00 UTC already past at fill time | Late submit / interview risk | Push honest partial artifacts; finish A/B if still allowed |
